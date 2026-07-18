@@ -8,5 +8,36 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == userId;
       allow delete: if false;
     }
+
+    // No client writes — categories are seeded/managed via the Firebase Admin
+    // SDK (scripts/seedCategoriesAdmin.mjs), which bypasses these rules
+    // entirely. Revisit once an admin app/role exists.
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null &&
+        (resource.data.customerId == request.auth.uid || resource.data.workerId == request.auth.uid);
+
+      allow create: if request.auth != null
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.workerId == null
+        && request.resource.data.status == 'requested';
+
+      // The owning customer (assign a worker, cancel) or the currently
+      // assigned worker (accept/decline+reassign, start, complete) can update.
+      allow update: if request.auth != null &&
+        (resource.data.customerId == request.auth.uid || resource.data.workerId == request.auth.uid);
+
+      allow delete: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.customerId == request.auth.uid;
+      allow update, delete: if false;
+    }
   }
 }

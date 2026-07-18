@@ -37,6 +37,14 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Firebase CLI
+.firebase/
+firebase-debug.log
+
+# Firebase service account keys — never commit
+*firebase-adminsdk*.json
+serviceAccountKey.json
+
 # generated native folders
-/ios
-/android
+ios/
+android/
