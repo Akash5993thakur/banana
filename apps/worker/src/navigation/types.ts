@@ -1,9 +1,16 @@
 export type AuthStackParamList = {
-  Login: undefined;
-  Signup: undefined;
+  Auth: undefined;
+};
+
+export type JobsStackParamList = {
+  JobsList: undefined;
+  JobRequestDetail: { bookingId: string };
+  ActiveJob: { bookingId: string };
 };
 
 export type HomeTabParamList = {
-  Jobs: undefined;
+  Home: undefined;
+  JobsTab: undefined;
+  History: undefined;
   Profile: undefined;
 };

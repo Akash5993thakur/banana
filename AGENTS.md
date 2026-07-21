@@ -12,16 +12,25 @@ npm-workspaces monorepo:
 - `apps/customer` — customer app (display name "banana")
 - `apps/worker` — worker app (display name "banana Worker")
 - `packages/shared` (`@banana/shared`) — Firebase init, domain types,
-  Firestore helpers, shared UI bits. Anything identical across both apps
-  belongs here; anything that branches on role stays per-app.
+  Firestore helpers, design tokens (`theme.ts`, `useAppFonts.ts`), and
+  shared UI (`KeyboardDismissView`, `AuthScreen`). Anything identical across
+  both apps belongs here; anything that branches on role stays per-app.
 - `firestore.rules` / `firebase.json` / `.firebaserc` — deploy via
   `firebase deploy --only firestore:rules` (Firebase CLI is installed and
   authenticated locally), not by pasting into the console.
-- `scripts/seedCategoriesAdmin.mjs` — one-off admin script using a Firebase
-  Admin SDK service account key (gitignored, `*firebase-adminsdk*.json`) to
-  bypass Firestore rules. Use this pattern for any future one-off admin task
-  — **never ask the user for an app account password** to satisfy a security
-  rule; a service account is the credential-free way to do it.
+- `scripts/seedAdmin.mjs` — one-off admin script (categories, services,
+  promo codes) using a Firebase Admin SDK service account key (gitignored,
+  `*firebase-adminsdk*.json`) to bypass Firestore rules. Use this pattern
+  for any future one-off admin task — **never ask the user for an app
+  account password** to satisfy a security rule; a service account is the
+  credential-free way to do it.
+
+## Visual design
+
+Both apps use the "Modernist" design system (tokens in
+`packages/shared/src/theme.ts` — flat, zero border radius, Archivo font, red
+accent). Use `colors`/`spacing`/`fontFamily` from `@banana/shared` in any
+new screen rather than hardcoding hex values or picking a different look.
 
 ## Running it
 

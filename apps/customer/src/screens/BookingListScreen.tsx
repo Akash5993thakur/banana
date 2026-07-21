@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Booking, listenCustomerBookings } from '@banana/shared';
+import { Booking, colors, fontFamily, listenCustomerBookings, spacing } from '@banana/shared';
 import type { BookingsStackParamList } from '../navigation/types';
 import { useAuth } from '../context/AuthContext';
 
@@ -38,13 +38,10 @@ export default function BookingListScreen({ navigation }: Props) {
       <FlatList
         data={bookings}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: spacing.s4 }}
         renderItem={({ item }) => (
-          <Pressable
-            style={styles.card}
-            onPress={() => navigation.navigate('BookingDetail', { bookingId: item.id })}
-          >
-            <Text style={styles.cardTitle}>{item.categoryName}</Text>
+          <Pressable style={styles.card} onPress={() => navigation.navigate('BookingDetail', { bookingId: item.id })}>
+            <Text style={styles.cardTitle}>{item.serviceName}</Text>
             <Text style={styles.cardStatus}>{STATUS_LABEL[item.status]}</Text>
           </Pressable>
         )}
@@ -54,15 +51,9 @@ export default function BookingListScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 24, paddingTop: 24, backgroundColor: '#fff' },
-  empty: { color: '#666', textAlign: 'center', marginTop: 40 },
-  card: {
-    borderWidth: 1,
-    borderColor: '#e2e2e2',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-  },
-  cardTitle: { fontSize: 16, fontWeight: '600' },
-  cardStatus: { fontSize: 13, color: '#666', marginTop: 4 },
+  container: { flex: 1, backgroundColor: colors.bg },
+  empty: { fontFamily: fontFamily.body, color: colors.text, opacity: 0.6, textAlign: 'center', marginTop: 40 },
+  card: { borderWidth: 1, borderColor: colors.divider, padding: spacing.s3, marginBottom: spacing.s2 },
+  cardTitle: { fontFamily: fontFamily.bodyMedium, fontSize: 15, color: colors.text },
+  cardStatus: { fontFamily: fontFamily.body, fontSize: 12.5, color: colors.text, opacity: 0.6, marginTop: 4 },
 });

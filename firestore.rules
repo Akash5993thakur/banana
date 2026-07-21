@@ -39,5 +39,23 @@ service cloud.firestore {
       allow create: if request.auth != null && request.resource.data.customerId == request.auth.uid;
       allow update, delete: if false;
     }
+
+    // Same admin-SDK-only pattern as categories — seeded via script, no
+    // client writes.
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /promoCodes/{promoId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /addresses/{addressId} {
+      allow read: if request.auth != null && resource.data.customerId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.customerId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.customerId == request.auth.uid;
+    }
   }
 }

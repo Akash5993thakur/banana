@@ -11,7 +11,7 @@ interface AuthContextValue {
   firebaseUser: FirebaseUser | null;
   profile: UserProfile | null;
   initializing: boolean;
-  signUp: (email: string, password: string, name: string) => Promise<void>;
+  signUp: (email: string, password: string, name: string, phone: string) => Promise<void>;
   logIn: (email: string, password: string) => Promise<void>;
   logOut: () => Promise<void>;
 }
@@ -21,12 +21,13 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { firebaseUser, profile, initializing, setProfile } = useAuthState('worker');
 
-  const signUp = async (email: string, password: string, name: string) => {
+  const signUp = async (email: string, password: string, name: string, phone: string) => {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
     const newProfile: UserProfile = {
       uid: credential.user.uid,
       email,
       name,
+      phone,
       role: 'worker',
       createdAt: Date.now(),
       skills: [],

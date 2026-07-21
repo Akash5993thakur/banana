@@ -9,6 +9,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { fetchUserProfile } from './userProfile';
 import { Booking, BookingStatus, UserProfile } from './types';
 
 const bookingsRef = collection(db, 'bookings');
@@ -17,7 +18,9 @@ export interface CreateBookingInput {
   customerId: string;
   categoryId: string;
   categoryName: string;
-  basePrice: number;
+  serviceId: string;
+  serviceName: string;
+  price: number;
   pincode: string;
   addressLine: string;
   scheduledAt: number;
@@ -90,7 +93,9 @@ export async function declineBooking(booking: Booking): Promise<Booking> {
 }
 
 export async function updateBookingStatus(bookingId: string, status: BookingStatus): Promise<void> {
-  await updateDoc(doc(bookingsRef, bookingId), { status });
+  const update: { status: BookingStatus; completedAt?: number } = { status };
+  if (status === 'completed') update.completedAt = Date.now();
+  await updateDoc(doc(bookingsRef, bookingId), update);
 }
 
 export function listenCustomerBookings(customerId: string, cb: (bookings: Booking[]) => void): () => void {
@@ -113,4 +118,35 @@ export function listenBooking(bookingId: string, cb: (booking: Booking | null) =
   return onSnapshot(doc(bookingsRef, bookingId), (snap) => {
     cb(snap.exists() ? (snap.data() as Booking) : null);
   });
+}
+
+export interface RecentWorker {
+  worker: UserProfile;
+  lastBooking: Booking;
+}
+
+export async function fetchRecentWorkers(customerId: string, limit = 3): Promise<RecentWorker[]> {
+  const q = query(bookingsRef, where('customerId', '==', customerId), where('status', '==', 'completed'));
+  const snap = await getDocs(q);
+  const completed = snap.docs
+    .map((d) => d.data() as Booking)
+    .filter((b) => b.workerId)
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+  const seen = new Set<string>();
+  const lastByWorker: Booking[] = [];
+  for (const booking of completed) {
+    if (booking.workerId && !seen.has(booking.workerId)) {
+      seen.add(booking.workerId);
+      lastByWorker.push(booking);
+    }
+  }
+
+  const results = await Promise.all(
+    lastByWorker.slice(0, limit).map(async (lastBooking) => {
+      const worker = await fetchUserProfile(lastBooking.workerId as string);
+      return worker ? { worker, lastBooking } : null;
+    })
+  );
+  return results.filter((r): r is RecentWorker => r !== null);
 }

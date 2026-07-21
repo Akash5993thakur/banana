@@ -9,6 +9,10 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo-font": "*",
+    "@expo-google-fonts/archivo": "*",
+    "lucide-react-native": "*",
+    "react-native-svg": "*"
   }
 }

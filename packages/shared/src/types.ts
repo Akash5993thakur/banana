@@ -20,8 +20,30 @@ export interface Category {
   name: string;
   description: string;
   icon: string;
-  basePrice: number;
-  durationMinutes: number;
+}
+
+export interface Service {
+  id: string;
+  categoryId: string;
+  name: string;
+  durationLabel: string; // e.g. "30–45 min" — display string
+  price: number;
+}
+
+export interface Address {
+  id: string;
+  customerId: string;
+  label: string; // "Home", "Work"
+  addressLine: string;
+  pincode: string;
+  isDefault?: boolean;
+}
+
+export interface PromoCode {
+  id: string;
+  code: string;
+  description: string;
+  isActive: boolean;
 }
 
 export type BookingStatus =
@@ -38,13 +60,16 @@ export interface Booking {
   workerId: string | null;
   categoryId: string;
   categoryName: string;
-  basePrice: number;
+  serviceId: string;
+  serviceName: string;
+  price: number;
   pincode: string;
   addressLine: string;
   scheduledAt: number;
   status: BookingStatus;
   declinedWorkerIds: string[];
   createdAt: number;
+  completedAt?: number;
 }
 
 export interface Review {

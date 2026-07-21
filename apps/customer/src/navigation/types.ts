@@ -1,14 +1,13 @@
-import type { Category } from '@banana/shared';
+import type { Category, Service } from '@banana/shared';
 
 export type AuthStackParamList = {
-  Login: undefined;
-  Signup: undefined;
+  Auth: undefined;
 };
 
 export type BookStackParamList = {
-  Categories: undefined;
-  CategoryDetail: { category: Category };
-  BookingForm: { category: Category };
+  Home: undefined;
+  ServiceList: { category: Category };
+  BookingForm: { category: Category; service: Service };
   BookingDetail: { bookingId: string };
 };
 
@@ -17,7 +16,13 @@ export type BookingsStackParamList = {
   BookingDetail: { bookingId: string };
 };
 
+export type ProfileStackParamList = {
+  Profile: undefined;
+  Addresses: undefined;
+};
+
 export type HomeTabParamList = {
   Book: undefined;
   MyBookings: undefined;
+  ProfileTab: undefined;
 };
