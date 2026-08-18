@@ -1,20 +1,8 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getAuth } from '@react-native-firebase/auth';
+import { getFirestore } from '@react-native-firebase/firestore';
 
-// Firebase JS SDK auto-detects the React Native environment and persists
-// auth state via @react-native-async-storage/async-storage (installed as a
-// peer dependency) — no manual persistence wiring needed.
-const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
-};
-
-const app = initializeApp(firebaseConfig);
-
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+// @react-native-firebase auto-initializes the default app from the native
+// google-services.json bundled into each app — no manual config/init needed
+// (unlike the old web SDK, which needed EXPO_PUBLIC_FIREBASE_* env vars).
+export const auth = getAuth();
+export const db = getFirestore();

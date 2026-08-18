@@ -34,18 +34,36 @@ new screen rather than hardcoding hex values or picking a different look.
 
 ## Running it
 
-`npm run customer` / `npm run worker` from repo root (or `npx expo start`
-inside either app folder). Both can run simultaneously on different ports
-(`--port 8082` for the second one) since there's one physical test device
-that switches between them.
+**Neither app runs in Expo Go anymore** — both depend on
+`@react-native-firebase`, a native module, since real OTP auth and push
+notifications need it (see `PROGRESS.md`'s infra migration section). Local
+JS work still uses `npm run customer` / `npm run worker` (or `npx expo
+start`) for Metro/fast-refresh, but **actually running the app** needs a
+custom EAS dev-client build installed on a real device — `eas build
+--platform android --profile development` per app, then install the
+resulting APK. Builds run in EAS's cloud, take ~10–20 min, and consume the
+free-tier build-minutes quota, so don't trigger one for a change that only
+needs a typecheck/bundle-export sanity check.
 
 ## Hard constraints — check before changing
 
 - **Expo SDK is pinned to 54** across both apps (`expo@^54.0.0` in each
-  `package.json`). This matches the installed Expo Go client on the test
-  iPhone, which only supports one specific SDK at a time. Before bumping it,
-  check Expo Go's supported SDK on-device (profile icon → About → "Supported
-  SDK") — do not assume latest-is-best.
+  `package.json`). Bumping it now also means checking `@react-native-firebase`
+  compatibility with the new SDK, not just Expo Go (which no longer applies
+  to this project — see "Running it" above).
+- **`google-services.json` is gitignored and EAS Build only uploads
+  git-tracked files.** Cloud builds get it from the `GOOGLE_SERVICES_JSON`
+  EAS file-secret (`eas env:set development --name GOOGLE_SERVICES_JSON
+  --type file ...`) via `app.config.js`'s
+  `android.googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json'`
+  fallback — don't convert either app back to static `app.json`, and don't
+  assume a plain file reference is enough for a cloud build to find this file.
+- **Both apps use `@react-native-firebase`'s modular API** (`getFirestore()`,
+  `collection()`, `doc()`, `query()`, `where()`, `onSnapshot()`, etc. from
+  `@react-native-firebase/firestore` / `/auth`) — same function names/shapes
+  as the old web `firebase` SDK, so don't reach for the web SDK's syntax
+  from memory; import source is the only thing that changed for existing
+  code. The web `firebase` package is fully removed from this project.
 - **Firestore allows at most one `array-contains` filter per query.** Worker
   matching in `packages/shared/src/bookings.ts` filters `skills` server-side
   and `servicePincodes` client-side for exactly this reason — any new query

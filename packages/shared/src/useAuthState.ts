@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged, signOut, type User } from '@react-native-firebase/auth';
 import { auth } from './firebase';
 import { fetchUserProfile } from './userProfile';
 import { UserProfile, UserRole } from './types';
 
 export interface AuthState {
-  firebaseUser: FirebaseUser | null;
+  firebaseUser: User | null;
   profile: UserProfile | null;
   initializing: boolean;
   setProfile: (profile: UserProfile | null) => void;
@@ -15,7 +15,7 @@ export interface AuthState {
 // either app — expectedRole guards against a customer session ending up
 // signed into the worker app (or vice versa) after a persisted session restores.
 export function useAuthState(expectedRole: UserRole): AuthState {
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [initializing, setInitializing] = useState(true);
 

@@ -20,12 +20,19 @@ Company. Two React Native (Expo) mobile apps sharing one Firebase backend.
 ## Prerequisites
 
 - Node.js 20+ and npm
-- A physical iOS or Android phone with the **Expo Go** app installed (App
-  Store / Play Store) — this project runs via Expo Go, no native build
-  tooling (Xcode/Android Studio) required for day-to-day development.
+- A physical **Android** phone — this project no longer runs in Expo Go (it
+  depends on `@react-native-firebase`, a native module), so testing needs a
+  custom EAS dev-client build installed directly on a device. Android is
+  the practical option: builds are a free, directly-sideloadable APK. iOS
+  dev builds need a paid Apple Developer Program membership ($99/year) to
+  run on a real iPhone, so iOS testing is on hold for this project until
+  that's worth it.
+- A free [expo.dev](https://expo.dev) account, and the EAS CLI:
+  `npm install -g eas-cli`, then `eas login`.
 - Access to the `banana-db7cd` Firebase project (ask to be added as a
-  project member in the Firebase console) and this GitHub repo (ask to be
-  added as a collaborator).
+  project member in the Firebase console), the `banana-app` Expo account
+  (ask to be invited), and this GitHub repo (ask to be added as a
+  collaborator).
 
 ## Setup
 
@@ -38,37 +45,39 @@ npm install
 This is an npm-workspaces monorepo — one `npm install` at the root installs
 everything for `apps/customer`, `apps/worker`, and `packages/shared`.
 
-**Firebase config**: each app needs its own `.env` (gitignored, not in the
-repo). Once you have Firebase console access:
+**Firebase native config**: each app needs its own `google-services.json`
+(gitignored, not in the repo — it's environment/app-specific, downloaded
+per Android app registration). Once you have Firebase console access:
 1. Firebase console → `banana-db7cd` → ⚙️ Project settings → scroll to
-   "Your apps" → the registered Web app → copy its config values.
-2. Copy the template and fill it in for **both** apps:
-   ```bash
-   cp apps/customer/.env.example apps/customer/.env
-   cp apps/worker/.env.example apps/worker/.env
-   ```
-   Same six values in both files — it's one shared backend.
+   "Your apps" → find the Android app (`com.banana.customer` or
+   `com.banana.worker`) → download `google-services.json`.
+2. Place it at `apps/customer/google-services.json` /
+   `apps/worker/google-services.json` respectively.
+
+If you're building via `eas build` (not running locally), this file is
+already available to the cloud build as an EAS file-secret
+(`GOOGLE_SERVICES_JSON`) — see `AGENTS.md` for how that's wired up.
 
 ## Running the apps
 
+Local Metro/fast-refresh for JS changes:
 ```bash
-npm run customer   # starts the customer app on port 8081
+npm run customer   # starts the customer app's dev server on port 8081
 npm run worker      # in a second terminal, or: npx expo start --port 8082 (from apps/worker)
 ```
 
-On your phone: open **Expo Go**, tap **Enter URL manually** (or open
-**Safari/Chrome** and type the URL directly — the OS will offer to open it
-in Expo Go), and enter `exp://<your-computer's-LAN-IP>:8081` (or `:8082` for
-the worker app). Your computer and phone need to be on the same Wi-Fi
-network. Find your LAN IP with `ipconfig` (Windows) — look for the
-`IPv4 Address` under your active adapter.
-
-**Android note**: this has so far only been tested on iOS (iPhone). The
-Expo Go flow is identical on Android, but there's been no on-device
-verification there yet — a full walkthrough of both apps on Android is a
-good first task to catch anything iOS may have masked. Also check your
-installed Expo Go app's supported SDK version (its profile/account tab)
-against this project's pinned SDK — see the note in `AGENTS.md`.
+But **actually launching the app** needs your own dev-client build
+installed first (one-time per app, rebuild only when native dependencies
+change):
+```bash
+cd apps/customer && eas build --platform android --profile development
+# repeat for apps/worker
+```
+This builds in EAS's cloud (~10–20 min, no local Android Studio needed).
+When it finishes, download and install the resulting APK on your Android
+phone (EAS prints a QR code / link). Once installed, that dev-client app
+connects to your local Metro server the same way Expo Go used to — open it,
+point it at your computer's LAN IP and the right port.
 
 ## Seeding reference data (categories, services, promo codes)
 

@@ -20,6 +20,41 @@ and verified working on the user's physical iPhone 13 before spec.md existed:
   categories) are done via a one-off Node script using the Firebase Admin SDK
   and a service account key, not a UI.
 
+## Infra migration: Expo Go → EAS dev builds + native Firebase (in progress)
+
+New requirements (real OTP auth, real push notifications, in-app chat) all
+need native modules that don't work in Expo Go — remote push was removed
+from Expo Go on Android in SDK 53, and phone auth needs a native module
+since the web Firebase SDK can't do phone verification without a browser
+DOM. This forced a bigger shift than just those features:
+
+- **Both apps registered as native Android apps in Firebase** (`com.banana.customer`,
+  `com.banana.worker`), each with its own `google-services.json` — separate
+  from the old Web app registration, which is now unused. iOS app
+  registration is deferred (needs an Apple Developer Program membership,
+  $99/year, to run a dev build on a real iPhone — the user's own device
+  testing waits on that; the teammate's Android phone is the primary test
+  target for now via a free sideloaded APK).
+- **`packages/shared` and both apps fully migrated off the web `firebase`
+  package onto `@react-native-firebase`** (`/app`, `/auth`, `/firestore`).
+  This was a mechanical migration, not a rewrite — React Native Firebase
+  v22+ adopted the same modular API shape as the web SDK (same `collection`/
+  `doc`/`query`/`where`/`onSnapshot`/`getDocs`/`setDoc`/`updateDoc` names and
+  signatures), so it was almost entirely import-source changes. `firebase.ts`
+  got simpler: no more manual `initializeApp(config)` with
+  `EXPO_PUBLIC_FIREBASE_*` env vars — the native module auto-configures from
+  `google-services.json`.
+- **EAS Build set up** (`eas.json` per app, a `development` build profile
+  producing a sideloadable Android APK). Both apps converted from static
+  `app.json` to `app.config.js` specifically so `android.googleServicesFile`
+  can read an EAS file-type secret (`GOOGLE_SERVICES_JSON`, set via
+  `eas env:set`) in cloud builds, since `google-services.json` itself is
+  gitignored and EAS Build only uploads git-tracked files.
+- Auth UX is **unchanged** in this phase — still email/password. This phase
+  is deliberately scoped to "same behavior, new SDK/build stack underneath,"
+  verified against the full existing feature set before layering OTP, push,
+  and chat on top (see the roadmap below).
+
 ## Visual design system
 
 Both apps use "Modernist" — a design system produced in a separate Claude
@@ -47,6 +82,11 @@ npm-workspaces monorepo:
 - `scripts/seedAdmin.mjs` — one-off seed script for categories, services, and
   promo codes (Admin SDK + service account key, bypasses Firestore rules
   entirely; safe to re-run, fixed doc ids)
+- Each app has `app.config.js` (not static `app.json` — needs to read
+  `process.env.GOOGLE_SERVICES_JSON` for cloud builds), `eas.json` (EAS
+  Build profiles), and a gitignored `google-services.json` (native Firebase
+  Android config, downloaded from Firebase console or via
+  `firebase apps:sdkconfig`)
 
 ## Built so far
 
@@ -170,11 +210,29 @@ npm-workspaces monorepo:
 - **Geo-radius matching** — pincode exact-match only, per spec.md's V1
   single-city decision, but even the pincode-list nuance is simplified to
   plain array membership.
-- **Real Phone/OTP authentication** — deliberately not built (see
-  constraints below); email/password remains the actual auth mechanism.
-- **Live map tracking with GPS + ETA** — deliberately deferred (see
-  constraints below); the tracking screen has a status timeline and worker
-  card, no map, no location data collected from anyone.
+- **Real Phone/OTP authentication** — infra foundation in progress (see
+  migration section above); email/password is still the actual auth
+  mechanism until the OTP screen itself is built.
+- **Push notifications** — infra foundation in progress; not yet wired to
+  any actual notification-sending logic (needs this project's first Cloud
+  Function).
+- **In-app chat** — not started.
+- **Broadcast-to-all-matching-workers "quick request" flow** (new dashboard
+  search bar, ties into push + chat) — not started.
+- **Live map tracking with GPS + ETA** — still out of scope entirely (no
+  plan to build this soon); the tracking screen has a status timeline and
+  worker card, no map, no location data collected from anyone.
+
+### Roadmap for the above (sequenced, each phase device-build-verified before the next starts)
+1. **Foundation** (in progress) — EAS dev builds + native Firebase apps +
+   migrate off the web SDK, existing features unchanged in behavior.
+2. **OTP auth** — replace `AuthScreen` with phone + SMS-code verification,
+   no password fields.
+3. **Push notifications** — `expo-notifications` device tokens + a Cloud
+   Function calling Expo's Push API on new job requests.
+4. **In-app chat** — new `messages` collection + chat UI in both apps.
+5. **New dashboard flow** — location prompt, "what's your need" search,
+   broadcast match to all eligible workers (not just the top-ranked one).
 
 ## Known technical constraints for future work here
 
@@ -187,10 +245,25 @@ npm-workspaces monorepo:
   would likely be Next.js and not need this at all).
 - Expo Go on the test device only supports one specific SDK at a time —
   check before bumping `expo` in either app's `package.json`.
-- **There's no Mac available**, so any feature needing a native module that
-  Expo Go doesn't already bundle (real Firebase Phone Auth via
-  `@react-native-firebase/auth`, `react-native-maps`, background GPS) can't
-  be tested locally — it would require EAS cloud builds instead of the
-  current Expo Go dev loop, plus real money for iOS builds eventually. This
-  is *why* real Phone/OTP auth and live map tracking were both scoped out
-  rather than half-built — revisit only once ready to accept that tradeoff.
+- **There's no Mac available**, so iOS dev-client builds need EAS's cloud
+  build service rather than local Xcode — that part's fine (EAS Build can
+  build iOS entirely in the cloud). The real blocker is that Apple requires
+  a paid **Apple Developer Program membership ($99/year)** to sign a build
+  for a real physical iPhone, which is why iOS native-module testing
+  (OTP auth, push notifications) is deferred — Android has no equivalent
+  cost (EAS produces a free, directly-sideloadable APK), so it's the
+  primary test target for this work for now.
+- **`google-services.json` / `GoogleService-Info.plist` are gitignored**
+  (environment-specific, not committed) — EAS Build only uploads
+  git-tracked files, so cloud builds read these via an EAS file-type
+  environment variable (`GOOGLE_SERVICES_JSON`, set with `eas env:set`)
+  instead, referenced from `app.config.js` with a local-file fallback for
+  anyone building locally. Whoever sets up a new environment (a new
+  teammate, a new machine) needs to either download their own
+  `google-services.json` from Firebase console or has it already covered by
+  the EAS secret if building via `eas build`.
+- Expo Go itself is **no longer usable** for either app once
+  `@react-native-firebase` is in the dependency tree — this only affects
+  local dev-loop speed (EAS dev-client builds take real wall-clock time,
+  ~10–20 min, and consume EAS's free-tier build-minutes quota), not any
+  user-facing behavior.

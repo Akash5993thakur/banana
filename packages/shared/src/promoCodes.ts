@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where } from '@react-native-firebase/firestore';
 import { db } from './firebase';
 import { PromoCode } from './types';
 

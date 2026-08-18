@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from '@react-native-firebase/firestore';
 import { db } from './firebase';
 import { Address } from './types';
 

@@ -4,15 +4,15 @@
   "private": true,
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "dependencies": {
-    "firebase": "^12.16.0"
-  },
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
     "expo-font": "*",
     "@expo-google-fonts/archivo": "*",
     "lucide-react-native": "*",
-    "react-native-svg": "*"
+    "react-native-svg": "*",
+    "@react-native-firebase/app": "*",
+    "@react-native-firebase/auth": "*",
+    "@react-native-firebase/firestore": "*"
   }
 }

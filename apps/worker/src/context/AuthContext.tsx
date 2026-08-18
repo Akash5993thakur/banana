@@ -3,12 +3,12 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  User as FirebaseUser,
-} from 'firebase/auth';
+  type User,
+} from '@react-native-firebase/auth';
 import { auth, fetchUserProfile, saveUserProfile, useAuthState, UserProfile } from '@banana/shared';
 
 interface AuthContextValue {
-  firebaseUser: FirebaseUser | null;
+  firebaseUser: User | null;
   profile: UserProfile | null;
   initializing: boolean;
   signUp: (email: string, password: string, name: string, phone: string) => Promise<void>;

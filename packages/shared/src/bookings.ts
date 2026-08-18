@@ -7,7 +7,7 @@ import {
   setDoc,
   updateDoc,
   where,
-} from 'firebase/firestore';
+} from '@react-native-firebase/firestore';
 import { db } from './firebase';
 import { fetchUserProfile } from './userProfile';
 import { Booking, BookingStatus, UserProfile } from './types';

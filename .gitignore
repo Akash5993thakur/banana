@@ -45,6 +45,10 @@ firebase-debug.log
 *firebase-adminsdk*.json
 serviceAccountKey.json
 
+# Firebase native app configs — environment-specific, not secret but kept local
+google-services.json
+GoogleService-Info.plist
+
 # generated native folders
 ios/
 android/

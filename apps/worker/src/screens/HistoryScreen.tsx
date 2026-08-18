@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where } from '@react-native-firebase/firestore';
 import { Booking, Review, UserProfile, colors, db, fetchReviewForBooking, fetchUserProfile, fetchWorkerStats, fontFamily, spacing, WorkerStats } from '@banana/shared';
 import { useAuth } from '../context/AuthContext';
 
