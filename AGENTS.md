@@ -78,6 +78,27 @@ needs a typecheck/bundle-export sanity check.
   hit on every text-input screen before the fix; don't reintroduce a bare
   `<View>` form without it.
 
+## Memory and specs stay in the repo
+
+`.claude/memory/` and `.claude/specs/` are git-tracked, on the owner's
+explicit request — the goal is that a Claude.ai chat (or a teammate) can get
+full project context from the repo alone, without needing this specific
+Claude Code session as a go-between. In practice that means:
+
+- After any meaningful change, decision, or piece of feedback, mirror it
+  into the matching file(s) under `.claude/memory/` (this is in addition to,
+  not instead of, this machine's own Claude Code auto-memory at
+  `C:\Users\akash\.claude\projects\c--Projects-banana\memory\` — keep both
+  in sync rather than picking one).
+- Specs written by the `spec-writer` agent already land directly in
+  `.claude/specs/` — nothing extra needed there.
+- Commit (and push, unless the owner says otherwise for that specific
+  change) memory/spec updates as part of the normal commit for the work
+  they describe, rather than batching them up for later. This is standing
+  authorization for pushing memory/spec-only or memory/spec-plus-code
+  commits — it does not extend to force-pushes, history rewrites, or
+  anything else covered by normal git-safety caution.
+
 ## Communication note
 
 The user driving this project is hands-on but not backend/infra-fluent —

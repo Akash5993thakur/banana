@@ -1,0 +1,6 @@
+- [Expo SDK locked to 54](project_expo_sdk_lock.md) — matches user's Expo Go client; don't blindly upgrade the SDK.
+- [banana is a two-app monorepo](project_banana_two_apps.md) — customer + worker apps, shared Firebase backend, role-guard gotcha.
+- [Building against a full marketplace spec](project_banana_spec_progress.md) — spec.md is the target, PROGRESS.md tracks what's built vs deferred, check it before suggesting new features.
+- [banana infra reference](reference_banana_infra.md) — GitHub repo, Firebase project, authenticated CLIs, service account key location.
+- [Akash's background](user_akash_background.md) — hands-on product owner, not backend-fluent, explain the why before the how.
+- [Avoid asking for credentials](feedback_avoid_credential_requests.md) — default to credential-free admin paths (service accounts) over asking for passwords.
