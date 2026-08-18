@@ -13,9 +13,10 @@ Company. Two React Native (Expo) mobile apps sharing one Firebase backend.
    changing things (Expo SDK pinning, Firestore query limits, monorepo
    config). If you're using Claude Code, this loads automatically every
    session via `CLAUDE.md`.
-4. [`HANDOFF.md`](HANDOFF.md) — a portable project brief meant to be pasted
-   into a fresh Claude.ai chat for product/planning discussions away from a
-   coding session.
+4. [`.claude/memory/`](.claude/memory/) — working notes on decisions,
+   feedback, and project context, kept current in the repo so a fresh
+   Claude.ai chat (or a teammate) can get full context without needing this
+   specific coding session.
 
 ## Prerequisites
 
